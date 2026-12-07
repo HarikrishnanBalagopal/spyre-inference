@@ -183,7 +183,9 @@ runs:
         for group in $EXTRA_GROUPS; do groups+=(--group "$group"); done
         if [[ -n "$TORCH_SPYRE_REF" ]]; then
           # Build torch-spyre from the dispatched ref straight from GitHub; --frozen skips resolution during add, the non-frozen sync below resolves everything.
-          uv add --frozen \
+          # uv rejects UV_NO_SYNC (baked into the torch-spyre dev image) with `uv add --frozen`;
+          # shadow it for this one call, as _test_matrix.yaml does.
+          UV_NO_SYNC=0 uv add --frozen \
             "torch-spyre @ git+https://github.com/torch-spyre/torch-spyre@${TORCH_SPYRE_REF}"
           uv sync --verbose "${groups[@]}"
         else
